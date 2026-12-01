@@ -129,7 +129,7 @@ function updateExtensionIconVisibility(visible) {
   document.body.classList.toggle('has-extension-icon', visible);
 }
 
-function handleLanguageStorageChange(changes, areaName) {
+function handleSettingsStorageChange(changes, areaName) {
   const incoming = changes.settings?.newValue;
   const syncChange = changes.sync_state;
   if (areaName === 'local' && syncChange?.newValue?.appliedRevision
@@ -151,6 +151,10 @@ function handleLanguageStorageChange(changes, areaName) {
   }
   if (hasLanguageSettingChanged(changes, areaName)) {
     window.location.reload();
+    return;
+  }
+  if (areaName === 'local' && incoming) {
+    document.body.classList.toggle('snow-behind-interface', incoming.snow_behind_interface === true);
   }
 }
 
@@ -213,7 +217,7 @@ async function init() {
   window.addEventListener('beforeunload', handleBeforeUnload);
   window.addEventListener('pagehide', handlePagehide);
   window.addEventListener('storage', handleUpdateStorage);
-  browser.storage.onChanged.addListener(handleLanguageStorageChange);
+  browser.storage.onChanged.addListener(handleSettingsStorageChange);
   document.addEventListener('changeFolder', hideControlMultiplyBookmarks);
   document.addEventListener('changeFolder', ({ detail }) => {
     updateThumbnailControls(detail.folderId);
@@ -223,6 +227,7 @@ async function init() {
    * Settings
    */
   await settings.init();
+  document.body.classList.toggle('snow-behind-interface', settings.$.snow_behind_interface);
   await window.vbThemeReady;
   await window.vbToggleTheme();
   updateExtensionIconVisibility(settings.effective.show_extension_icon);

@@ -805,6 +805,7 @@ async function handleSetOptions(e) {
     'show_last_opened_folder',
     'show_home_folders',
     'background_entrance_effect',
+    'snow_mode',
     'page_cascade_enabled',
     'thumbnails_auto_refresh',
     'toolbar_match_tile_background'

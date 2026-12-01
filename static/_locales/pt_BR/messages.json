@@ -579,6 +579,9 @@
   "snow_mode_off": {
     "message": "Desligado"
   },
+  "snow_behind_interface": {
+    "message": "Neve atrás da interface"
+  },
   "page_cascade_enabled": {
     "message": "Animar blocos na abertura da página"
   },

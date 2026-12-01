@@ -579,6 +579,9 @@
   "snow_mode_off": {
     "message": "Le"
   },
+  "snow_behind_interface": {
+    "message": "Havazás a felület mögött"
+  },
   "page_cascade_enabled": {
     "message": "Csempék animálása az oldal megnyitásakor"
   },

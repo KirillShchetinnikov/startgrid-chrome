@@ -555,6 +555,7 @@
   "snow_mode_always": { "message": "Always" },
   "snow_mode_winter": { "message": "In winter — December 1 through the last day of February" },
   "snow_mode_off": { "message": "Off" },
+  "snow_behind_interface": { "message": "Snow behind the interface" },
   "page_cascade_enabled": { "message": "Animate tiles on page opening" },
   "page_cascade_mode": { "message": "Cascade order" },
   "page_cascade_mode_items": { "message": "One bookmark at a time" },

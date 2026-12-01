@@ -579,6 +579,9 @@
   "snow_mode_off": {
     "message": "Wyłączony"
   },
+  "snow_behind_interface": {
+    "message": "Śnieg za interfejsem"
+  },
   "page_cascade_enabled": {
     "message": "Animuj kafelki przy otwieraniu strony"
   },

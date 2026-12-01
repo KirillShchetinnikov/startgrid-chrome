@@ -30,7 +30,7 @@ export function getSyncChoices(sections) {
     ['background-animation', 'background_entrance_effect',
       ['background_entrance_effect', 'background_entrance_duration']],
     ['page-animation', 'page_cascade_enabled', ['page_cascade_enabled', 'page_cascade_mode', 'page_cascade_duration']],
-    ['snow', 'snow_mode', ['snow_mode']],
+    ['snow', 'snow_mode', ['snow_mode', 'snow_behind_interface']],
     ['opening', 'settings_group_opening', ['open_bookmarks_newtab', 'move_to_start',
       'show_contextmenu_item', 'close_tab_after_adding_bookmark', 'without_confirmation']],
     ['search', 'settings_group_search_behavior', ['search_results_display',

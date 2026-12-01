@@ -25,7 +25,7 @@ describe('options page structure', () => {
       return section.sections.flatMap(group => group.list);
     });
     const ids = settings.map(setting => setting.id);
-    expect(ids).toHaveLength(81);
+    expect(ids).toHaveLength(82);
     expect(ids).toEqual(expect.arrayContaining([
       'bookmark_title_font', 'bookmark_title_bold', 'bookmark_title_italic'
     ]));
@@ -56,6 +56,12 @@ describe('options page structure', () => {
     expect(sectionFor('keyboard_shortcuts')).toBe('controls');
     expect(sectionFor('thumbnail_source')).toBe('thumbnails');
     expect(sectionFor('restore_sync')).toBe('data');
+
+    const animations = settingsList[0].sections.find(group => group.key === 'settings_group_animations');
+    const snowModeIndex = animations.list.findIndex(setting => setting.id === 'snow_mode');
+    expect(animations.list.slice(snowModeIndex, snowModeIndex + 2)).toMatchObject([
+      { id: 'snow_mode' }, { id: 'snow_behind_interface', type: 'switch' }
+    ]);
 
     const controlsSection = settingsList.find(section => section.id === 'controls');
     expect(controlsSection.sections).toHaveLength(1);

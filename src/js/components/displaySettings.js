@@ -6,6 +6,7 @@ function createSwitch(setting) {
     id: setting.id,
     type: 'checkbox',
     name: setting.id,
+    'aria-label': setting.title,
     class: 'switch__input js-change'
   });
 

@@ -579,6 +579,9 @@
   "snow_mode_off": {
     "message": "Désactivé"
   },
+  "snow_behind_interface": {
+    "message": "Neige derrière l’interface"
+  },
   "page_cascade_enabled": {
     "message": "Animer les vignettes à l'ouverture de la page"
   },

@@ -579,6 +579,9 @@
   "snow_mode_off": {
     "message": "離開"
   },
+  "snow_behind_interface": {
+    "message": "在介面後方顯示雪花"
+  },
   "page_cascade_enabled": {
     "message": "在頁面開啟時對圖塊進行動畫處理"
   },

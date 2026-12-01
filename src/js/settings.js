@@ -38,6 +38,7 @@ const DEFAULTS = Object.freeze({
   background_entrance_effect: 'none',
   background_entrance_duration: 500,
   snow_mode: 'winter',
+  snow_behind_interface: false,
   page_cascade_enabled: true,
   page_cascade_mode: 'items',
   page_cascade_duration: 650,
@@ -268,6 +269,7 @@ function sanitizeSettings(currentSettings, normalizeSearchEngines = true) {
   if (!['always', 'winter', 'off'].includes(currentSettings.snow_mode)) {
     currentSettings.snow_mode = DEFAULTS.snow_mode;
   }
+  currentSettings.snow_behind_interface = currentSettings.snow_behind_interface === true;
   currentSettings.page_cascade_enabled = currentSettings.page_cascade_enabled !== false;
   if (!['items', 'rows'].includes(currentSettings.page_cascade_mode)) {
     currentSettings.page_cascade_mode = DEFAULTS.page_cascade_mode;

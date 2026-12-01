@@ -579,6 +579,9 @@
   "snow_mode_off": {
     "message": "Выключен"
   },
+  "snow_behind_interface": {
+    "message": "Снег за интерфейсом"
+  },
   "page_cascade_enabled": {
     "message": "Анимация плиток при открытии страницы"
   },

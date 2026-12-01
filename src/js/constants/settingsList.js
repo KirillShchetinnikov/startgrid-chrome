@@ -316,6 +316,11 @@ const legacySettings = [
         ]
       },
       {
+        id: 'snow_behind_interface',
+        title: getMessage('snow_behind_interface'),
+        type: 'switch'
+      },
+      {
         id: 'page_cascade_enabled',
         title: getMessage('page_cascade_enabled'),
         type: 'switch'
@@ -790,6 +795,7 @@ export default [
           'background_entrance_effect',
           'background_entrance_duration',
           'snow_mode',
+          'snow_behind_interface',
           'page_cascade_enabled',
           'page_cascade_mode',
           'page_cascade_duration'

@@ -30,6 +30,9 @@ export function getSettingUnavailableReasons(settings, key) {
   if (key === 'background_entrance_duration' && effective.background_entrance_effect === 'none') {
     reasons.push(['setting_requires', 'background_entrance_effect']);
   }
+  if (key === 'snow_behind_interface' && effective.snow_mode === 'off') {
+    reasons.push(['setting_requires', 'snow_mode']);
+  }
   if (['toolbar_background_color', 'toolbar_background_opacity', 'toolbar_background_blur'].includes(key)
     && effective.toolbar_match_tile_background) reasons.push(['setting_unavailable_toolbar']);
   if (key === 'thumbnails_update_button' && limited && !effective.download_favicons_by_default) {

@@ -579,6 +579,9 @@
   "snow_mode_off": {
     "message": "オフ"
   },
+  "snow_behind_interface": {
+    "message": "画面のUIの背後に雪を表示"
+  },
   "page_cascade_enabled": {
     "message": "ページ開始時にタイルをアニメーション化する"
   },

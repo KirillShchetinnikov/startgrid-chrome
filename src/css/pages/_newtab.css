@@ -270,7 +270,7 @@ body.has-color-background .page-reveal {
 /* background image */
 .bg {
   position: fixed;
-  z-index: -1;
+  z-index: -2;
   top: 0;
   right: 0;
   bottom: 0;
@@ -323,6 +323,17 @@ body.has-color-background .page-reveal {
     height: 100%;
     object-fit: cover;
   }
+}
+
+.snow-canvas {
+  position: fixed;
+  z-index: 99999;
+  inset: 0;
+  pointer-events: none;
+}
+
+.snow-behind-interface .snow-canvas {
+  z-index: -1;
 }
 
 .empty-search {

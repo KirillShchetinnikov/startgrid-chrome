@@ -79,7 +79,7 @@ describe('snow display mode', () => {
     let resolveImage;
     const imageLoader = jest.fn(() => new Promise(resolve => { resolveImage = resolve; }));
     const canvas = {
-      style: {},
+      setAttribute: jest.fn(),
       getContext: jest.fn(() => ({})),
       remove: jest.fn()
     };
