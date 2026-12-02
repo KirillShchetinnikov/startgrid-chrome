@@ -1,5 +1,4 @@
 import { $imageLoaded } from '../../utils';
-import { observeTileMask } from './tileMask';
 
 const DEFAULTS = {
   total: 20,
@@ -28,7 +27,6 @@ class Snow {
     this.timeout   = null;
     this.raf = null;
     this.destroyed = false;
-    this.tileMask = null;
     this.create();
   }
   dimensions() {
@@ -90,17 +88,6 @@ class Snow {
       this.context.restore();
     }
 
-    if (document.body.classList.contains('snow-behind-interface')) {
-      if (!this.tileMask) {
-        const grid = document.getElementById('bookmarks');
-        if (grid) this.tileMask = observeTileMask(grid);
-      }
-      this.tileMask?.clear(this.context, this.width, this.height);
-    } else if (this.tileMask) {
-      this.tileMask.disconnect();
-      this.tileMask = null;
-    }
-
     this.update();
     this.raf = window.requestAnimationFrame(() => this.draw());
   }
@@ -124,7 +111,6 @@ class Snow {
     clearTimeout(this.timeout);
     if (this.raf !== null) window.cancelAnimationFrame(this.raf);
     window.removeEventListener('resize', this.resize);
-    this.tileMask?.disconnect();
     this.canvas?.remove();
   }
 }

@@ -4,6 +4,27 @@ import { bootstrap } from './bootstrap';
 describe('snow behind translucent tiles', () => {
   let browser, page;
 
+  async function readBrightness(points) {
+    const screenshot = await page.screenshot({ encoding: 'base64' });
+    return page.evaluate(async({ screenshot, points }) => {
+      const png = Uint8Array.from(atob(screenshot), character => character.charCodeAt(0));
+      const bitmap = await createImageBitmap(new Blob([png], { type: 'image/png' }));
+      const context = new OffscreenCanvas(bitmap.width, bitmap.height).getContext('2d');
+      context.drawImage(bitmap, 0, 0);
+      return points.map(([x, y]) => context.getImageData(x, y, 1, 1).data[0]);
+    }, { screenshot, points });
+  }
+
+  async function setTileOpacity(value, background) {
+    await page.$eval('#quick_dial_background_opacity', (control, value) => {
+      control.value = value;
+      control.dispatchEvent(new Event('input', { bubbles: true }));
+    }, value);
+    await page.waitForFunction(background => (
+      getComputedStyle(document.querySelector('.bookmark')).backgroundColor === background
+    ), {}, background);
+  }
+
   beforeAll(async() => {
     const setup = await bootstrap();
     ({ browser, extPage: page } = setup);
@@ -16,7 +37,7 @@ describe('snow behind translucent tiles', () => {
       await chrome.storage.local.set({ settings: {
         ...settings, enable_sync: false, default_folder_id: folder.id, performance_mode: 'full',
         snow_mode: 'always', snow_behind_interface: true, page_cascade_enabled: false,
-        dial_background_opacity: 25, dial_background_blur: true, dial_radius: 24
+        dial_background_color: '#000000', dial_background_opacity: 50, dial_background_blur: false, dial_shadow: 0
       } });
     });
     await page.reload();
@@ -26,66 +47,61 @@ describe('snow behind translucent tiles', () => {
 
   afterAll(async() => { await browser?.close(); });
 
-  it('clears snow on the tile surface and leaves flakes at its rounded corner and in the gap', async() => {
-    const result = await page.evaluate(async() => {
+  it('shows snow through a tile according to its opacity and keeps the foreground mode visible', async() => {
+    const points = await page.evaluate(() => {
       const tile = document.querySelector('.bookmark');
       const snow = window.snowInstance;
-      const image = document.createElement('canvas');
-      image.width = image.height = 8;
-      image.getContext('2d').fillRect(0, 0, 8, 8);
+      const size = 24;
+      const image = new OffscreenCanvas(size, size);
+      const context = image.getContext('2d');
+      context.fillStyle = '#fff';
+      context.fillRect(0, 0, size, size);
       snow.image = image;
+      document.body.style.background = '#000';
       tile.style.animation = 'none';
       tile.style.transition = 'none';
       tile.style.transform = 'none';
-      const { backgroundColor, backdropFilter } = getComputedStyle(tile);
-
-      function drawAt(points) {
-        cancelAnimationFrame(snow.raf);
-        snow.rotate = 0;
-        snow.flakes = points.map(([x, y]) => ({ x: x - 4, y: y - 4, s: 8, d: 0 }));
-        snow.options.total = points.length;
-        snow.draw();
-        cancelAnimationFrame(snow.raf);
-        return points.map(([x, y]) => snow.context.getImageData(x, y, 1, 1).data[3]);
-      }
+      for (const child of tile.children) child.style.visibility = 'hidden';
 
       const rect = tile.getBoundingClientRect();
       const center = [Math.floor(rect.left + rect.width / 2), Math.floor(rect.top + rect.height / 2)];
-      const corner = [Math.ceil(rect.left) + 2, Math.ceil(rect.top) + 2];
-      const gap = [Math.floor(rect.left) - 8, center[1]];
-      const inside = drawAt([center, corner, gap]);
-
-      tile.dataset.titlePosition = 'outside';
-      const surface = tile.querySelector('.bookmark__img').getBoundingClientRect();
-      const caption = tile.querySelector('.bookmark__caption').getBoundingClientRect();
-      const imageCenter = [center[0], Math.floor(surface.top + surface.height / 2)];
-      const captionCenter = [center[0], Math.floor(caption.top + caption.height / 2)];
-      const outside = drawAt([imageCenter, captionCenter]);
-
-      const { settings } = await chrome.storage.local.get('settings');
-      await chrome.storage.local.set({ settings: { ...settings, snow_behind_interface: false } });
-      return { backgroundColor, backdropFilter, inside, outside };
-    });
-
-    expect(result).toEqual({
-      backgroundColor: expect.stringMatching(/^rgba\(.+, 0\.25\)$/),
-      backdropFilter: 'blur(10px)',
-      inside: [0, 255, 255],
-      outside: [0, 255]
-    });
-    await page.waitForFunction(() => !document.body.classList.contains('snow-behind-interface'));
-    const foreground = await page.evaluate(() => {
-      const snow = window.snowInstance;
-      const rect = document.querySelector('.bookmark__img').getBoundingClientRect();
-      const x = Math.floor(rect.left + rect.width / 2);
-      const y = Math.floor(rect.top + rect.height / 2);
-      snow.flakes = [{ x: x - 4, y: y - 4, s: 8, d: 0 }];
-      snow.options.total = 1;
+      const gap = [Math.floor(rect.left) - 16, center[1]];
+      const points = [center, gap];
+      cancelAnimationFrame(snow.raf);
       snow.rotate = 0;
+      snow.flakes = points.map(([x, y]) => ({ x: x - size / 2, y: y - size / 2, s: size, d: 0 }));
+      snow.options.total = points.length;
       snow.draw();
       cancelAnimationFrame(snow.raf);
-      return snow.context.getImageData(x, y, 1, 1).data[3];
+      return points;
     });
-    expect(foreground).toBe(255);
+
+    const [translucent, gap] = await readBrightness(points);
+    expect(translucent).toBeGreaterThanOrEqual(126);
+    expect(translucent).toBeLessThanOrEqual(129);
+    expect(gap).toBe(255);
+
+    await setTileOpacity('0', 'rgba(0, 0, 0, 0)');
+    expect(await readBrightness(points)).toEqual([255, 255]);
+
+    await setTileOpacity('50', 'rgba(0, 0, 0, 0.5)');
+    await page.$eval('#quick_dial_background_blur', control => {
+      control.checked = true;
+      control.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+    await page.waitForFunction(() => getComputedStyle(document.querySelector('.bookmark')).backdropFilter !== 'none');
+    const [blurred] = await readBrightness(points);
+    expect(blurred).toBeGreaterThan(0);
+    expect(blurred).toBeLessThanOrEqual(translucent);
+
+    await setTileOpacity('100', 'rgb(0, 0, 0)');
+    expect(await readBrightness(points)).toEqual([0, 255]);
+
+    await page.evaluate(async() => {
+      const { settings } = await chrome.storage.local.get('settings');
+      await chrome.storage.local.set({ settings: { ...settings, snow_behind_interface: false } });
+    });
+    await page.waitForFunction(() => !document.body.classList.contains('snow-behind-interface'));
+    expect(await readBrightness(points)).toEqual([255, 255]);
   });
 });
